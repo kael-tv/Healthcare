@@ -50,8 +50,8 @@ services:
     #MONGO_INITDB_PASSWORD:
     ports:
       - "27017:27017"
-    #volumes:
-     # - db_data:/data/db
+    volumes:
+      - MongoDB_BaS:/data/db
     networks:
       - healthcare-network
     healthcheck:
