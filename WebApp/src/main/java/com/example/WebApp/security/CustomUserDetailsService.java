@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
-///TODO
         private final UserClient userClient;
 
         public CustomUserDetailsService(UserClient userClient) {

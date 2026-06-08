@@ -12,7 +12,6 @@
 .DS_Store
 # IDE files
 /.idea
-
 target/
 
 # Env vars

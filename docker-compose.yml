@@ -1,4 +1,3 @@
-#TODO héritage
 services:
   config-server:
     image: config-server
@@ -37,22 +36,46 @@ services:
     networks:
       - healthcare-network
 
-  mysql:
-    image: mysql:8
+
+  mongo:
+    image: mongo:7.0.34-jammy
     mem_limit: 700m
-    container_name: mysql-healthcare_bd
+    container_name: mongo-healthcare-bd
     restart: always
-    environment:
+    #environment: #TODO
+    #MONGO_INITDB_ROOT_USERNAME:
+    #MONGO_INITDB_ROOT_PASSWORD:
+    #MONGO_INITDB_USER:
+    #MONGO_INITDB_PASSWORD:
+    ports:
+      - "27017:27017"
+    volumes:
+      - MongoDB_BaS:/data/db
+    networks:
+      - healthcare-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  mysql:
+    image: mysql:8 #Uses the official MySQL version 8 Docker image
+    mem_limit: 700m #Limits container memory usage to 700 MB
+    container_name: mysql-healthcare_bd #Sets a fixed container name for easier identification
+    restart: always
+    environment: #Defines environment variables passed to the container
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-      - "3308:3306"
-    volumes:
+      - "3308:3306" #Maps host port 3308 → container port 3306 (default MySQL port)
+    volumes: #Persists database data outside the container lifecycle
       - mysql_data:/var/lib/mysql
-    networks:
-      - healthcare-network
+    networks: #Connects container to a custom Docker network
+      - healthcare-network #Allows communication with other services on the same network
     healthcheck:
       test: [ "CMD", "mysqladmin" ,"ping", "-h", "localhost" ]
       interval: 10s
@@ -74,7 +97,7 @@ services:
         condition: service_healthy
       consul:
         condition: service_healthy
-    environment:
+    environment: #Defines environment variables passed to the container
       SPRING_APPLICATION_NAME: "patients"
       SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/healthcare"
       SPRING_CLOUD_CONSUL_HOST: "consul"
