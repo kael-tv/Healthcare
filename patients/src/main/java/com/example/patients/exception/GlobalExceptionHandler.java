@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
-public class GlobalExceptionHandler { ///TODO Expliquer ligne par ligne
+public class GlobalExceptionHandler { ///TODO commentaires
 
         @ExceptionHandler(ResourceNotFoundException.class)
         public ResponseEntity<ApiResponse<Void>> handleNotFound(ResourceNotFoundException ex) {
